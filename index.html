@@ -430,6 +430,7 @@ const SKINS=[
   {id:'zombie',name:'Zombie',gift:true,shirt:'#6b6f5a',pat:'none',pants:'#3d3a33',shoes:'#2a2a2a',skin:'#8fae6b',hair:'#2f3a22',hat:'none',num:''},
   {id:'robot',name:'Robot',gift:true,shirt:'#b8bcc4',pat:'none',pants:'#8a8f99',shoes:'#5a5f69',skin:'#c7ccd4',hair:'#9aa0aa',hat:'antenna',metal:true,num:'R2'},
   {id:'haha',name:'Haha',price:800,fat:true,shirt:'#ffcc33',pat:'none',stripe:'#e70013',pants:'#2f4f86',shoes:'#ffffff',skin:'#d9a27a',hair:'#1a1a1a',stache:true,num:''},
+  {id:'kh',name:'kh',price:500,square:true,shirt:'#2d2d2d',pat:'sides',stripe:'#e70013',pants:'#1c1c1c',shoes:'#ffffff',skin:'#d9a27a',hair:'#1a1a1a',num:'',hat:'none'},
   {id:'diamant',name:'Diamant',price:6000,shirt:'#7fe3ff',pat:'shine',stripe:'#ffffff',pants:'#4cc3e8',shoes:'#e8fbff',skin:'#c68863',hair:'#2a1a10',hat:'crown',sparkle:true,metal:true,num:''},
 ];
 const skinById=id=>SKINS.find(s=>s.id===id)||SKINS[0];
@@ -471,17 +472,20 @@ function buildChar(sk){
     R.arms.push({sh,el,s});
   }
   add(pose,Cy(.065,.07,.12,10),M(sk.skin),0,1.56);
-  const head=add(pose,Sp(.19,20),M(sk.skin),0,1.74);
+  const sq=!!sk.square,fz=sq?.03:0;
+  const head=sq?add(pose,Bx(.4,.4,.4),M(sk.skin),0,1.76):add(pose,Sp(.19,20),M(sk.skin),0,1.74);
   if(sk.fat){head.scale.set(1.15,1.05,1.1);add(pose,Sp(.17,16),M(sk.skin),0,1.61,.06).scale.set(1.5,.7,1.15)}
-  if(!sk.veil){
+  if(sq){const hm=M(sk.hair);add(pose,Bx(.42,.08,.42),hm,0,1.99);add(pose,Bx(.42,.3,.06),hm,0,1.83,-.19);for(const s of[-1,1])add(pose,Bx(.05,.1,.1),M(sk.skin),s*.22,1.74)}
+  else if(!sk.veil){
     const hm=M(sk.hair);
     const h1=mesh(new THREE.SphereGeometry(.2,20,14,Math.PI-.55,Math.PI+1.1,0,2.0),hm);h1.position.y=1.745;pose.add(h1);
     const h2=mesh(new THREE.SphereGeometry(.2,20,8,0,Math.PI*2,0,.62),hm);h2.position.set(0,1.745,0);pose.add(h2);
     for(const s of[-1,1])add(pose,Sp(.045,8),M(sk.skin),s*.19,1.73);
   }
-  for(const s of[-1,1])add(pose,Sp(.024,8),M('#111111'),s*.065,1.77,.17);
-  add(pose,new THREE.TorusGeometry(.045,.012,6,12,Math.PI),M('#7a3b2a'),0,1.69,.17).rotation.z=Math.PI;
-  if(sk.stache)add(pose,Bx(.12,.03,.03),M('#555555'),0,1.705,.18);
+  for(const s of[-1,1])add(pose,sq?Bx(.05,.05,.02):Sp(.024,8),M('#111111'),s*(sq?.08:.065),1.77,.17+fz);
+  if(sq){for(const s of[-1,1])add(pose,Bx(.1,.025,.02),M(sk.hair),s*.08,1.83,.2);add(pose,Bx(.07,.07,.05),M(sk.skin),0,1.72,.21);add(pose,Bx(.14,.03,.02),M('#7a3b2a'),0,1.65,.205)}
+  else add(pose,new THREE.TorusGeometry(.045,.012,6,12,Math.PI),M('#7a3b2a'),0,1.69,.17).rotation.z=Math.PI;
+  if(sk.stache)add(pose,Bx(.12,.03,.03),M('#555555'),0,1.705,.18+fz);
   if(sk.glasses){for(const s of[-1,1])add(pose,Bx(.11,.07,.02),M('#111111',{roughness:.1,metalness:.6}),s*.065,1.775,.185);add(pose,Bx(.4,.02,.02),M('#111111'),0,1.78,.17)}
   if(sk.hat==='chechia'){add(pose,Cy(.15,.17,.2,18),M('#b0102a',{roughness:.95}),0,1.95);R.tassel=new THREE.Group();R.tassel.position.set(0,2.05,0);pose.add(R.tassel);add(R.tassel,Cy(.012,.012,.2,6),M('#111111'),0,-.1,-.06).rotation.x=.5}
   else if(sk.hat==='cap'){const c=mesh(new THREE.SphereGeometry(.205,20,10,0,Math.PI*2,0,Math.PI/2),M(sk.hatC));c.position.y=1.78;pose.add(c);add(pose,Bx(.3,.03,.2),M(sk.hatC),0,1.79,.2)}
